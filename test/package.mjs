@@ -65,10 +65,23 @@ console.log('app: save, reload, verify, prove and tamper detection all behave');
   write('esm.mjs', "import { AgentLedgerSession, verifyExportedSession } from '@vluthra/agent-ledger'; if (typeof AgentLedgerSession !== 'function' || typeof verifyExportedSession !== 'function') process.exit(1);");
   run('node esm.mjs');
 
+  // The command line, as installed: an intact file verifies, an edited one fails.
+  write('make.cjs', `const fs = require('fs'); const { AgentLedgerSession, ActionType } = require('@vluthra/agent-ledger');
+const s = new AgentLedgerSession({ agentId: 'cli', canonicalization: 'v2' });
+s.record({ agentId: 'cli', actionType: ActionType.DECISION, input: {}, output: { result: 'ok' }, reasoning: 'why' });
+s.seal(); const doc = s.export(); fs.writeFileSync('good.json', JSON.stringify(doc));
+doc.records[0].reasoning = 'edited'; fs.writeFileSync('bad.json', JSON.stringify(doc));`);
+  run('node make.cjs');
+  if (!/VERIFIED/.test(run('npx --no-install agent-ledger verify good.json'))) throw new Error('CLI did not verify an intact file');
+  let cliRejected = false;
+  try { run('npx --no-install agent-ledger verify bad.json'); } catch (e) { cliRejected = e.status === 1 && /FAILED/.test(e.stdout); }
+  if (!cliRejected) throw new Error('CLI did not reject an edited file');
+
   console.log(`package: ${tarball}`);
   console.log('quick start (README, strict TypeScript): compiles and runs');
   console.log(app.trim());
   console.log('CommonJS require and ESM import: work');
+  console.log('agent-ledger verify (installed bin): verifies intact, rejects edited');
   console.log('PACKAGE TEST PASSED');
 } catch (e) {
   console.error('PACKAGE TEST FAILED');

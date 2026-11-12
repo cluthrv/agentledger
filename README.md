@@ -46,7 +46,7 @@ AgentLedger verifies the integrity of the records submitted to it. Being precise
 npm install @vluthra/agent-ledger
 ```
 
-Version 0.2.0 adds v2 hashing, which covers nested fields such as tool arguments (0.1.x did not), and `verifyExportedSession` for checking saved sessions. To use the latest code from source instead:
+Version 0.3.0 adds the `agent-ledger verify` command. Version 0.2.0 added v2 hashing, which covers nested fields such as tool arguments (0.1.x did not), and `verifyExportedSession` for checking saved sessions. To use the latest code from source instead:
 
 ```bash
 git clone https://github.com/cluthrv/agentledger.git
@@ -208,6 +208,14 @@ console.log(result.valid ? "VERIFIED" : "FAILED", result.checks);
 ```
 
 It reads the hashing version from the document and checks record hashes, chain linkage, that every record belongs to the session and none is missing, and the Merkle root. It checks the document against itself. Proof that the document is the original needs an external anchor and signatures, as the [MCP demo](mcp-demo/) shows.
+
+The same check from the command line, without writing code:
+
+```bash
+npx @vluthra/agent-ledger verify session.json
+```
+
+It prints each check and exits 0 when every file verifies, 1 when one does not. It also verifies runs exported from Salesforce with [AgentLedger for Agentforce](https://github.com/cluthrv/agentledger-salesforce)'s Export button. Action types are checked as the text recorded, so platform-specific types such as Salesforce's `Data_Change` verify too.
 
 ### Action types
 

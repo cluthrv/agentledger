@@ -91,6 +91,14 @@ print("Overall:", result.valid)
 
 It runs the same checks as `verifyExportedSession` in the TypeScript library: `hash_version`, `hash_chain_integrity`, `session_consistency` (every record belongs to this session and none are missing) and, for a sealed session, `merkle_root_integrity`.
 
+From the command line (0.3.0 and later), with the same output as the npm package's `agent-ledger verify`:
+
+```bash
+python -m agentledger verify session.json
+```
+
+It exits 0 when every file verifies and 1 when one does not. It also verifies runs exported from Salesforce with [AgentLedger for Agentforce](https://github.com/cluthrv/agentledger-salesforce)'s Export button.
+
 When the document carries an `anchor` block, `verify_exported_session` also checks that the recomputed Merkle root matches the root cached in that block. That cached copy is not independent: whoever can edit the records can edit it too. To check against the chain itself, pass the anchor source from your own configuration:
 
 ```python
@@ -124,7 +132,7 @@ This adds an `anchored_root_onchain` check that reads the root anchored for this
 
 ### Action types
 
-`QUERY`, `UPDATE`, `CREATE`, `DELETE`, `DECISION`, `ESCALATION`, `TOOL_CALL`, `CALCULATION`, `VALIDATION` — string values identical to the TypeScript enum.
+`QUERY`, `UPDATE`, `CREATE`, `DELETE`, `DECISION`, `ESCALATION`, `TOOL_CALL`, `CALCULATION`, `VALIDATION` — string values identical to the TypeScript enum. Records loaded from a document keep other action types (for example Salesforce's `Data_Change`) as plain strings, so they verify as recorded.
 
 ### Low-level utilities
 

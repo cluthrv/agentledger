@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 from enum import Enum
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Union
 
 
 class ActionType(str, Enum):
@@ -56,7 +56,9 @@ class ActionRecord:
     sequence_number: int
     timestamp: str
     agent_id: Optional[str]
-    action_type: ActionType
+    # Other platforms record their own types (Salesforce: "Query", "Data_Change");
+    # they are kept as strings, since the hash covers the text as recorded.
+    action_type: Union[ActionType, str]
     input: Dict[str, Any]
     output: Dict[str, Any]
     hash: str
@@ -98,7 +100,7 @@ class ActionRecord:
             sequence_number=d["sequenceNumber"],
             timestamp=d["timestamp"],
             agent_id=d.get("agentId"),
-            action_type=ActionType(d["actionType"]),
+            action_type=_action_type(d["actionType"]),
             input=d.get("input", {}),
             output=d.get("output", {}),
             reasoning=d.get("reasoning"),
@@ -106,6 +108,13 @@ class ActionRecord:
             hash=d["hash"],
             previous_hash=d.get("previousHash"),
         )
+
+
+def _action_type(value: str) -> Union[ActionType, str]:
+    try:
+        return ActionType(value)
+    except ValueError:
+        return value
 
 
 @dataclass

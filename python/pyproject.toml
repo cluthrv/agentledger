@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "vluthra-agent-ledger"
-version = "0.2.0"
+version = "0.3.0"
 description = "Tamper-evident audit trails for AI agent tool calls: SHA-256 hash chains and Merkle trees. Python port of the npm package @vluthra/agent-ledger, with identical hashes and roots across languages."
 readme = "README.md"
 requires-python = ">=3.10"
@@ -25,6 +25,9 @@ classifiers = [
   "Topic :: Software Development :: Libraries :: Python Modules",
 ]
 dependencies = []
+
+[project.scripts]
+agentledger = "agentledger.cli:main"
 
 [project.urls]
 Homepage = "https://github.com/cluthrv/agentledger"
