@@ -192,7 +192,7 @@ Click **"Simulate Tampering"** to see what happens when someone tries to alter a
 
 ## Technology
 
-- **Language**: TypeScript (primary), with a Python SDK planned
+- **Language**: TypeScript (primary) and Python ([`vluthra-agent-ledger`](https://pypi.org/project/vluthra-agent-ledger/) on PyPI)
 - **Cryptography**: SHA-256 via Node.js built-in `crypto` module — no external dependencies
 - **License**: MIT (open source)
 - **Compatibility**: Node.js 18+, any modern browser for the visual demo
@@ -200,7 +200,7 @@ Click **"Simulate Tampering"** to see what happens when someone tries to alter a
 
 ## Project Status
 
-AgentLedger is in active development. The core library (hash chaining, Merkle trees, session management) is complete and published on npm. Planned next steps include a Salesforce AppExchange package, a Python SDK, a REST verification API, and storage adapters for persistent audit trail storage.
+AgentLedger is in active development. The core library (hash chaining, Merkle trees, session management) is published on npm and PyPI, with an `agent-ledger verify` command in both. The Salesforce implementation, [AgentLedger for Agentforce](https://github.com/cluthrv/agentledger-salesforce), is an unlocked package. Planned next steps include an AppExchange listing, a REST verification API, and storage adapters for persistent audit trail storage.
 
 ## Author
 
@@ -210,4 +210,6 @@ Vikas Luthra — Enterprise Solution Architect with 21+ years of experience spec
 
 - **GitHub**: [github.com/cluthrv/agentledger](https://github.com/cluthrv/agentledger)
 - **npm**: [npmjs.com/package/@vluthra/agent-ledger](https://www.npmjs.com/package/@vluthra/agent-ledger)
+- **PyPI**: [pypi.org/project/vluthra-agent-ledger](https://pypi.org/project/vluthra-agent-ledger/)
+- **Salesforce**: [github.com/cluthrv/agentledger-salesforce](https://github.com/cluthrv/agentledger-salesforce)
 - **License**: MIT

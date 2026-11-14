@@ -6,16 +6,16 @@ AgentLedger creates tamper-evident records of what AI agents do. It uses SHA-256
 
 ## Implementations and a reference demo
 
-This repository contains the TypeScript library, its Python port, an independent Salesforce implementation of the same pattern, and a runnable MCP demo:
+This repository contains the TypeScript library, its Python port and a runnable MCP demo. The Salesforce implementation, AgentLedger for Agentforce, lives in its own repository:
 
 | Implementation              | Location                     | Install                                                            |
 | --------------------------- | ---------------------------- | ------------------------------------------------------------------ |
 | **TypeScript core library** | `src/` (this README)         | `npm install @vluthra/agent-ledger`                                |
 | **Python SDK**              | [`python/`](python/)         | `pip install vluthra-agent-ledger` (import `agentledger`)         |
-| **Salesforce / Agentforce** | [`salesforce/`](salesforce/) | Unlocked package, see [salesforce/README.md](salesforce/README.md) |
+| **Salesforce / Agentforce** | [agentledger-salesforce](https://github.com/cluthrv/agentledger-salesforce) | Unlocked package, see its README |
 | **MCP gateway demo**        | [`mcp-demo/`](mcp-demo/)     | See [mcp-demo/README.md](mcp-demo/README.md)                       |
 
-The TypeScript library is platform-agnostic and works with any agent framework. The Salesforce implementation is a native Agentforce framework with Invocable Actions and a record-page component. They share the same hashing and sealing model but are separate codebases.
+The TypeScript library is platform-agnostic and works with any agent framework. AgentLedger for Agentforce is a native activity log for Agentforce agents: recorded record actions, a record-page timeline, a change detector and optional tamper evidence. It uses the same v2 hashing, so a run exported from Salesforce verifies with `npx @vluthra/agent-ledger verify` or `python -m agentledger verify`.
 
 The MCP demo is a runnable reference that captures tool calls at the client boundary across five MCP servers, seals the session, and anchors the Merkle root to a public test network. It shows the same hashing and sealing model applied at the MCP `tools/call` boundary, with external anchoring on top.
 
@@ -295,14 +295,14 @@ npm run build
 
 ## Roadmap
 
-- [x] Salesforce-native implementation (see [`salesforce/`](salesforce/))
+- [x] Salesforce-native implementation: [AgentLedger for Agentforce](https://github.com/cluthrv/agentledger-salesforce)
 - [x] MCP gateway demo with boundary capture across multiple servers (see [`mcp-demo/`](mcp-demo/))
 - [x] External anchoring of the sealed fingerprint to an independent ledger (demonstrated in `mcp-demo/`, anchored to Arbitrum Sepolia)
 - [x] Python SDK on PyPI: [`vluthra-agent-ledger`](https://pypi.org/project/vluthra-agent-ledger/) (see [`python/`](python/))
 - [x] Signed tool-call receipts specified as an MCP extension (see [`docs/extensions/receipts/`](docs/extensions/receipts/README.md))
 - [ ] REST verification API with OpenAPI spec
 - [ ] Storage adapters (PostgreSQL, DynamoDB)
-- [ ] CLI tool for offline verification
+- [x] Command-line verification: `npx @vluthra/agent-ledger verify` and `python -m agentledger verify`
 - [ ] Reconciliation against operational telemetry for completeness beyond the boundary
 
 ## License
