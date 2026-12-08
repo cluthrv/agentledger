@@ -64,6 +64,18 @@ recordHash = SHA-256( "agentledger/record-hash/v2\n" + canonicalJson(content) ) 
 `hash` itself is not part of `content`. `previousHash` links each record to the
 previous record's v2 hash, so the chain is v2 end to end.
 
+## What an exported session's hashes cover
+
+The record hashes and the Merkle root cover every field of every record, and
+nothing else. The session summary (`session`) is not hashed: `sessionId`,
+`recordCount` and `merkleRoot` are checked against the records, and
+`startTime` and `endTime` must enclose the records' timestamps (to the second,
+since some writers store session times in whole seconds). The session's
+`agentId`, `status`, `platform` and `metadata` (such as mode and policy), and
+any wrapper an exporter adds (such as `salesforce`), are labels: changing them
+does not fail verification. The facts that matter are inside each record:
+which agent acted, when, on what, and why.
+
 ## Merkle v2
 
 RFC 6962 style, over the records' hashes in sequence order:

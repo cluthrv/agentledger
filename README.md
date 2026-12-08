@@ -46,7 +46,7 @@ AgentLedger verifies the integrity of the records submitted to it. Being precise
 npm install @vluthra/agent-ledger
 ```
 
-Version 0.3.0 adds the `agent-ledger verify` command. Version 0.2.0 added v2 hashing, which covers nested fields such as tool arguments (0.1.x did not), and `verifyExportedSession` for checking saved sessions. To use the latest code from source instead:
+Version 0.3.1 checks the session's start and end times against its records, reports a malformed hash as a failed check instead of an error, and says which parts of a file the hashes do not cover ([SIGNING.md](SIGNING.md#what-an-exported-sessions-hashes-cover)). Version 0.3.0 adds the `agent-ledger verify` command. Version 0.2.0 added v2 hashing, which covers nested fields such as tool arguments (0.1.x did not), and `verifyExportedSession` for checking saved sessions. To use the latest code from source instead:
 
 ```bash
 git clone https://github.com/cluthrv/agentledger.git

@@ -143,7 +143,36 @@ describe('verifyExportedSession', () => {
   it.each(['v1', 'v2'] as const)('verifies a saved %s session', (version) => {
     const result = verifyExportedSession(sealed(version));
     expect(result.valid).toBe(true);
-    expect(result.checks.map((c) => c.name)).toEqual(['hash_version', 'hash_chain_integrity', 'session_consistency', 'merkle_root_integrity']);
+    expect(result.checks.map((c) => c.name)).toEqual([
+      'hash_version', 'hash_chain_integrity', 'session_consistency', 'session_header', 'merkle_root_integrity',
+    ]);
+  });
+
+  it('catches a session header that disagrees with the records', () => {
+    const start = sealed('v2');
+    start.session.startTime = new Date(Date.parse(start.records[0]!.timestamp) + 5000).toISOString();
+    expect(failed(start)).toEqual(['session_header']);
+
+    const end = sealed('v2');
+    end.session.endTime = new Date(Date.parse(end.records[2]!.timestamp) - 5000).toISOString();
+    expect(failed(end)).toEqual(['session_header']);
+  });
+
+  it('accepts session times stored to the second, as Salesforce stores them', () => {
+    const doc = sealed('v2');
+    const toSecond = (iso: string) => iso.replace(/\.\d{3}Z$/, '.000Z');
+    doc.session.startTime = toSecond(doc.records[0]!.timestamp);
+    doc.session.endTime = toSecond(doc.records[2]!.timestamp);
+    expect(verifyExportedSession(doc).valid).toBe(true);
+  });
+
+  it('fails, without throwing, on a malformed stored hash', () => {
+    const doc = sealed('v2');
+    doc.records[0]!.hash = 'X' + doc.records[0]!.hash.slice(1);
+    let result: ReturnType<typeof verifyExportedSession> | undefined;
+    expect(() => { result = verifyExportedSession(doc); }).not.toThrow();
+    expect(result!.valid).toBe(false);
+    expect(failed(doc)).toEqual(expect.arrayContaining(['hash_chain_integrity', 'merkle_root_integrity']));
   });
 
   it('catches a nested argument edit (v2)', () => {

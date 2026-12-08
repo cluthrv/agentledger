@@ -30,6 +30,7 @@ from __future__ import annotations
 import json
 import urllib.request
 from dataclasses import dataclass
+from datetime import datetime
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 from .merkle import compute_merkle_root, compute_merkle_root_v2
@@ -154,8 +155,8 @@ def verify_exported_session(
     Verify an exported session document.
 
     Runs the same checks as ``verifyExportedSession`` in the TypeScript
-    library: ``hash_version``, ``hash_chain_integrity``, ``session_consistency``
-    and, when the session was sealed, ``merkle_root_integrity``. When an
+    library: ``hash_version``, ``hash_chain_integrity``, ``session_consistency``,
+    ``session_header`` and, when the session was sealed, ``merkle_root_integrity``. When an
     ``anchor`` block is present it also checks that the recomputed Merkle root
     matches the root cached in that block (the 0x-prefixed on-chain value is
     normalized before comparison).
@@ -233,13 +234,29 @@ def verify_exported_session(
         )
     )
 
-    # 4. The Merkle root, when the session was sealed.
+    # 4. The session header agrees with the records. The header is not hashed;
+    #    record timestamps are, so header times must enclose the records.
+    header = _check_header(session, records)
+    checks.append(
+        VerificationCheck(
+            name="session_header",
+            passed=header is None,
+            detail=header or "start and end times enclose the records",
+        )
+    )
+
+    # 5. The Merkle root, when the session was sealed. A malformed stored hash
+    #    is a failed check, not an error.
     stored_root: Optional[str] = session.get("merkleRoot")
     hashes = [r.hash for r in records]
-    recomputed_root = compute_merkle_root_v2(hashes) if v2 else compute_merkle_root(hashes)
+    problem: Optional[str] = None
+    try:
+        recomputed_root = compute_merkle_root_v2(hashes) if v2 else compute_merkle_root(hashes)
+    except (ValueError, TypeError) as e:
+        recomputed_root, problem = None, f"cannot recompute the root: {e}"
     anchor_root = recomputed_root
     if stored_root:
-        root_ok = recomputed_root == stored_root
+        root_ok = problem is None and recomputed_root == stored_root
         checks.append(
             VerificationCheck(
                 name="merkle_root_integrity",
@@ -247,7 +264,8 @@ def verify_exported_session(
                 detail=(
                     f"Merkle root verified: {stored_root[:16]}..."
                     if root_ok
-                    else f"Merkle root mismatch: stored {stored_root[:16]}... "
+                    else problem
+                    or f"Merkle root mismatch: stored {str(stored_root)[:16]}... "
                     f"vs computed {(recomputed_root or '')[:16]}..."
                 ),
             )
@@ -283,6 +301,41 @@ def verify_exported_session(
         ),
         checks=checks,
     )
+
+
+def _seconds(iso: Any) -> Optional[int]:
+    """Whole seconds since the epoch; some writers (Salesforce) store session times to the second."""
+    if not isinstance(iso, str):
+        return None
+    try:
+        return int(datetime.fromisoformat(iso.replace("Z", "+00:00")).timestamp() // 1)
+    except ValueError:
+        return None
+
+
+def _check_header(session: Dict[str, Any], records: List[ActionRecord]) -> Optional[str]:
+    """
+    Check the unhashed session header against the hashed records: its start and
+    end times must enclose them. (Its agent is not checked: a gateway session can
+    name one agent while its records name others.) Returns a problem, or None.
+    """
+    if not records:
+        return None
+    first, last = _seconds(records[0].timestamp), _seconds(records[-1].timestamp)
+    start = _seconds(session.get("startTime"))
+    if start is None or first is None or start > first:
+        return (
+            f"the session states start {session.get('startTime')}, "
+            f"after its first record ({records[0].timestamp})"
+        )
+    if session.get("endTime") is not None:
+        end = _seconds(session.get("endTime"))
+        if end is None or last is None or end < last:
+            return (
+                f"the session states end {session.get('endTime')}, "
+                f"before its last record ({records[-1].timestamp})"
+            )
+    return None
 
 
 def _strip0x(value: str) -> str:

@@ -242,8 +242,44 @@ def test_verifies_a_saved_session(version):
     result = verify_exported_session(sealed(version))
     assert result.valid, [c.to_dict() for c in result.checks]
     assert [c.name for c in result.checks] == [
-        "hash_version", "hash_chain_integrity", "session_consistency", "merkle_root_integrity",
+        "hash_version", "hash_chain_integrity", "session_consistency", "session_header",
+        "merkle_root_integrity",
     ]
+
+
+def _shift(iso, seconds):
+    from datetime import datetime, timedelta
+
+    t = datetime.fromisoformat(iso.replace("Z", "+00:00")) + timedelta(seconds=seconds)
+    return t.isoformat(timespec="milliseconds").replace("+00:00", "Z")
+
+
+def test_catches_a_session_header_that_disagrees_with_the_records():
+    start = sealed("v2")
+    start["session"]["startTime"] = _shift(start["records"][0]["timestamp"], 5)
+    assert failed(start) == ["session_header"]
+
+    end = sealed("v2")
+    end["session"]["endTime"] = _shift(end["records"][-1]["timestamp"], -5)
+    assert failed(end) == ["session_header"]
+
+
+def test_accepts_session_times_stored_to_the_second():
+    import re
+
+    doc = sealed("v2")
+    to_second = lambda iso: re.sub(r".d{3}Z$", ".000Z", iso)  # noqa: E731
+    doc["session"]["startTime"] = to_second(doc["records"][0]["timestamp"])
+    doc["session"]["endTime"] = to_second(doc["records"][-1]["timestamp"])
+    assert verify_exported_session(doc).valid
+
+
+def test_fails_without_raising_on_a_malformed_stored_hash():
+    doc = sealed("v2")
+    doc["records"][0]["hash"] = "X" + doc["records"][0]["hash"][1:]
+    result = verify_exported_session(doc)
+    assert not result.valid
+    assert {"hash_chain_integrity", "merkle_root_integrity"} <= set(failed(doc))
 
 
 def test_catches_a_nested_argument_edit_v2():

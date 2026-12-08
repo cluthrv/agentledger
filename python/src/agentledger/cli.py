@@ -6,7 +6,7 @@ agentledger command line
 
 Verifies exported sessions (``session.export()``, the MCP demo gateway, or
 AgentLedger for Agentforce's Export) on their own: record hashes, chain
-linkage, session consistency and the Merkle root. Exits 0 when every file
+linkage, session consistency, the session header and the Merkle root. Exits 0 when every file
 verifies, 1 when one does not, 2 on a usage error. Same output as the npm
 package's ``agent-ledger verify``.
 """
@@ -17,7 +17,13 @@ import json
 import sys
 from typing import Callable, List, Optional
 
+from .types import VerificationCheck, VerificationResult
 from .verification import verify_exported_session
+
+NOTE = (
+    "  note: the hashes cover every record and the seal; the session's agent, status, mode, "
+    "platform and policy, and any export wrapper (such as salesforce), are labels and are not covered."
+)
 
 USAGE = "usage: agentledger verify <session.json> [more.json ...]"
 
@@ -37,7 +43,14 @@ def main(argv: Optional[List[str]] = None, out: Callable[[str], None] = print) -
             out(f"{path}: cannot read: {e}")
             failed += 1
             continue
-        result = verify_exported_session(doc)
+        try:
+            result = verify_exported_session(doc)
+        except Exception as e:  # a malformed document fails; it never crashes
+            result = VerificationResult(
+                valid=False,
+                message="cannot verify",
+                checks=[VerificationCheck("document_shape", False, f"{type(e).__name__}: {e}")],
+            )
         source = doc.get("salesforce") if isinstance(doc, dict) else None
         source = source if isinstance(source, dict) else {}
         label = f"{path} ({source['runName']})" if source.get("runName") else path
@@ -50,6 +63,7 @@ def main(argv: Optional[List[str]] = None, out: Callable[[str], None] = print) -
                 f"  note: {len(hidden)} record(s) were exported without values the exporting "
                 "user could not read; they cannot verify."
             )
+        out(NOTE)
         if not result.valid:
             failed += 1
     return 1 if failed else 0

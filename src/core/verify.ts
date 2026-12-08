@@ -6,7 +6,8 @@
  * a document on its own, without the AgentLedgerSession that produced it.
  *
  * It checks the document against itself: record hashes, chain linkage, the
- * Merkle root and internal consistency. It does not check signatures or an
+ * Merkle root, internal consistency, and the session's start and end times
+ * against its records. It does not check signatures or an
  * external anchor; the MCP demo's verifier adds those.
  */
 
@@ -86,17 +87,30 @@ export function verifyExportedSession(doc: ExportedSession): VerificationResult 
           : `${records.length} record(s), but the session summary states ${session.recordCount}`,
   });
 
-  // 4. The Merkle root, when the session was sealed.
+  // 4. The session header agrees with the records. The header is not hashed;
+  //    record timestamps are, so a header whose times no longer enclose its
+  //    records fails here.
+  const header = checkHeader(session, records);
+  checks.push({ name: 'session_header', passed: header === null, detail: header ?? 'start and end times enclose the records' });
+
+  // 5. The Merkle root, when the session was sealed. A malformed stored hash
+  //    is a failed check, not an error.
   if (session.merkleRoot) {
     const hashes = records.map((r) => r.hash);
-    const recomputed = version === 'v2' ? computeMerkleRootV2(hashes) : computeMerkleRoot(hashes);
-    const rootOk = recomputed === session.merkleRoot;
+    let recomputed: string | null = null;
+    let problem: string | null = null;
+    try {
+      recomputed = version === 'v2' ? computeMerkleRootV2(hashes) : computeMerkleRoot(hashes);
+    } catch (e) {
+      problem = `cannot recompute the root: ${e instanceof Error ? e.message : String(e)}`;
+    }
+    const rootOk = problem === null && recomputed === session.merkleRoot;
     checks.push({
       name: 'merkle_root_integrity',
       passed: rootOk,
       detail: rootOk
         ? `Merkle root verified: ${session.merkleRoot.substring(0, 16)}...`
-        : `Merkle root mismatch: stored ${session.merkleRoot.substring(0, 16)}... vs computed ${String(recomputed).substring(0, 16)}...`,
+        : problem ?? `Merkle root mismatch: stored ${String(session.merkleRoot).substring(0, 16)}... vs computed ${String(recomputed).substring(0, 16)}...`,
     });
   }
 
@@ -108,4 +122,32 @@ export function verifyExportedSession(doc: ExportedSession): VerificationResult 
       : `Session ${session.sessionId} verification FAILED. See checks for details.`,
     checks,
   };
+}
+
+/** Whole seconds: some writers (Salesforce) store session times to the second. */
+const seconds = (iso: unknown): number | null => {
+  const t = typeof iso === 'string' ? Date.parse(iso) : NaN;
+  return Number.isNaN(t) ? null : Math.floor(t / 1000);
+};
+
+/**
+ * Check the unhashed session header against the hashed records: its start and
+ * end times must enclose them. (Its agent is not checked: a gateway session can
+ * name one agent while its records name others.) Returns a problem, or null.
+ */
+function checkHeader(session: AuditSession, records: ActionRecord[]): string | null {
+  if (records.length === 0) return null;
+  const first = seconds(records[0].timestamp);
+  const last = seconds(records[records.length - 1].timestamp);
+  const start = seconds(session.startTime);
+  if (start === null || first === null || start > first) {
+    return `the session states start ${session.startTime}, after its first record (${records[0].timestamp})`;
+  }
+  if (session.endTime != null) {
+    const end = seconds(session.endTime);
+    if (end === null || last === null || end < last) {
+      return `the session states end ${session.endTime}, before its last record (${records[records.length - 1].timestamp})`;
+    }
+  }
+  return null;
 }

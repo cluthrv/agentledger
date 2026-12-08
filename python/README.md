@@ -89,7 +89,7 @@ for check in result.checks:
 print("Overall:", result.valid)
 ```
 
-It runs the same checks as `verifyExportedSession` in the TypeScript library: `hash_version`, `hash_chain_integrity`, `session_consistency` (every record belongs to this session and none are missing) and, for a sealed session, `merkle_root_integrity`.
+It runs the same checks as `verifyExportedSession` in the TypeScript library: `hash_version`, `hash_chain_integrity`, `session_consistency` (every record belongs to this session and none are missing), `session_header` (the session's start and end times enclose its records; 0.3.1 and later) and, for a sealed session, `merkle_root_integrity`. The session's agent, status, platform and metadata are labels the hashes do not cover; see [SIGNING.md](https://github.com/cluthrv/agentledger/blob/main/SIGNING.md#what-an-exported-sessions-hashes-cover).
 
 From the command line (0.3.0 and later), with the same output as the npm package's `agent-ledger verify`:
 
