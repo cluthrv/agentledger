@@ -121,3 +121,8 @@ def test_mixed_versions_fail():
     result = verify_exported_session(doc)
     assert not result.valid
     assert _checks(result)["hash_version"] is False
+
+
+def test_canonical_json_keeps_prototype_like_member_names():
+    text = '{"__proto__":1,"a":[{"__proto__":null,"constructor":{"prototype":2},"prototype":3,"toString":4}],"constructor":5}'
+    assert canonical_json(json.loads(text)) == text

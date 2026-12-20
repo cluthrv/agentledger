@@ -73,7 +73,9 @@ function normalize(value: unknown, key: string, path: string, ancestors: Set<obj
         const copy: Record<string, unknown> = {};
         for (const k of Object.keys(rec)) {
           const r = normalize(rec[k], k, `${path}.${k}`, ancestors, strict);
-          if (r !== undefined) copy[k] = r;
+          // defineProperty, not copy[k] = r: assigning to a key named "__proto__"
+          // would set the prototype and silently drop the member from the hash.
+          if (r !== undefined) Object.defineProperty(copy, k, { value: r, enumerable: true, writable: true, configurable: true });
         }
         out = copy;
       }

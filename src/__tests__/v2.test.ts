@@ -26,6 +26,18 @@ const record = () => ({
 });
 
 describe('canonicalJson', () => {
+  it('keeps a member named __proto__ (AAC vector canonical-nested-member-named-proto)', () => {
+    const value = JSON.parse('{"a":{"__proto__":{"x":1},"b":2}}');
+    expect(canonicalJson(value)).toBe('{"a":{"__proto__":{"x":1},"b":2}}');
+    expect(canonicalJson(value)).not.toBe(canonicalJson({ a: { b: 2 } }));
+  });
+
+  it('keeps prototype-like member names at every depth', () => {
+    const text = '{"__proto__":1,"a":[{"__proto__":null,"constructor":{"prototype":2},"prototype":3,"toString":4}],"constructor":5}';
+    expect(canonicalJson(JSON.parse(text))).toBe(text);
+    expect(({} as Record<string, unknown>).prototype).toBeUndefined();
+  });
+
   it('sorts keys at every depth and drops undefined members', () => {
     expect(canonicalJson({ b: 1, a: { d: 2, c: [3, { f: 4, e: 5 }] }, u: undefined })).toBe(
       '{"a":{"c":[3,{"e":5,"f":4}],"d":2},"b":1}'
