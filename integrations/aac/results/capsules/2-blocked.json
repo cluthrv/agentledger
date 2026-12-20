@@ -1,0 +1,26 @@
+{
+  "spec_version": "draft-mih-scitt-agent-action-capsule-05",
+  "format_version": "4",
+  "canonicalization_id": "jcs",
+  "action_id": "42314a33-7812-4a26-8ca4-aa515a754595",
+  "action_type": "decide",
+  "operator": "example-operator",
+  "developer": "refund-agent@0.1.0",
+  "timestamp": "2026-12-20T00:16:35.656Z",
+  "disposition": {
+    "decision": "reject",
+    "approver": "policy",
+    "human_disposed": false,
+    "verdict_class": "blocked"
+  },
+  "assurance": {
+    "attestation_mode": "self_attested",
+    "effect_mode": "not_applicable",
+    "ledger_mode": "chained"
+  },
+  "chain": {
+    "parent_capsule_id": "524940d952a2237993a5c16ebfd60c25cbb716ef9eeebc25c00c5c42883e6af7",
+    "relation": "follows"
+  },
+  "capsule_id": "15504b3e104f1f062677d32b1ee64267cb4ea9f3df8acb8b48f82c6a70dbb921"
+}

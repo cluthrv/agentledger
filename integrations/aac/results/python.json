@@ -1,0 +1,17 @@
+{
+  "implementation": "AgentLedger Python SDK (vluthra-agent-ledger), agentledger.canonical_json",
+  "agentledger_commit": "95806c1ef2af0acf1f7f8cf584117eb818137879",
+  "aac_commit": "4405e8ec7b24c6abd46bd18d859949b53a7fc117",
+  "vector_set": "vectors/capsule",
+  "cases": 147,
+  "capsule_ids": {
+    "pass": 169,
+    "fail": 0
+  },
+  "canonical_texts": {
+    "pass": 107,
+    "fail": 0
+  },
+  "not_applicable": 11,
+  "failures": []
+}
