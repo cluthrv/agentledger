@@ -46,7 +46,7 @@ AgentLedger verifies the integrity of the records submitted to it. Being precise
 npm install @vluthra/agent-ledger
 ```
 
-Version 0.3.1 checks the session's start and end times against its records, reports a malformed hash as a failed check instead of an error, and says which parts of a file the hashes do not cover ([SIGNING.md](SIGNING.md#what-an-exported-sessions-hashes-cover)). Version 0.3.0 adds the `agent-ledger verify` command. Version 0.2.0 added v2 hashing, which covers nested fields such as tool arguments (0.1.x did not), and `verifyExportedSession` for checking saved sessions. To use the latest code from source instead:
+Version 0.3.2 keeps fields named `__proto__` in the v2 hash (the TypeScript library dropped them when nested, so a change to one went undetected). Version 0.3.1 checks the session's start and end times against its records, reports a malformed hash as a failed check instead of an error, and says which parts of a file the hashes do not cover ([SIGNING.md](SIGNING.md#what-an-exported-sessions-hashes-cover)). Version 0.3.0 adds the `agent-ledger verify` command. Version 0.2.0 added v2 hashing, which covers nested fields such as tool arguments (0.1.x did not), and `verifyExportedSession` for checking saved sessions. To use the latest code from source instead:
 
 ```bash
 git clone https://github.com/cluthrv/agentledger.git
@@ -155,6 +155,8 @@ The demo's verifier reads the anchored root from the chain itself, keyed by sess
 ### Hashing versions (v2)
 
 Version 0.2.0 adds v2 hashing. A v2 record hash is SHA-256 over canonical JSON (RFC 8785) of every field, so nested values such as a tool call's arguments are covered; the v1 hash skipped nested keys. v2 also uses an RFC 6962 style Merkle tree (domain-separated leaves and nodes, odd node carried up). v1 stays the default for `AgentLedgerSession` so existing sessions keep verifying; opt in with `new AgentLedgerSession({ agentId, canonicalization: 'v2' })`. The MCP demo records every new session with v2 and writes `"canonicalization": "v2"` and `"merkle": "v2"` into the session file. The exact hashing, signing and anchoring rules are in [SIGNING.md](SIGNING.md).
+
+The v2 canonicalizer is checked against the [Agent Action Capsule](https://github.com/action-state-group/agent-action-capsule) conformance vectors: both the TypeScript library and the Python SDK reproduce all 169 capsule IDs expected by its `vectors/capsule/` set at commit `4405e8ec7b24`. See [integrations/aac](integrations/aac/).
 
 ## API reference
 
