@@ -31,6 +31,12 @@ USAGE = "usage: agentledger verify <session.json> [more.json ...]"
 def main(argv: Optional[List[str]] = None, out: Callable[[str], None] = print) -> int:
     """Runs the command; returns the exit code."""
     args = sys.argv[1:] if argv is None else argv
+    emit = out
+
+    def out(line: str) -> None:
+        # ASCII only, so a Windows console in any code page shows it as written.
+        emit(line.replace("\u2014", "-").replace("\u2013", "-"))
+
     if len(args) < 2 or args[0] != "verify":
         out(USAGE)
         return 2

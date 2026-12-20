@@ -41,6 +41,14 @@ def test_a_tampered_session_fails_and_names_the_check(tmp_path):
     assert any("FAIL hash_chain_integrity" in line for line in lines)
 
 
+def test_output_is_ascii_for_any_console(tmp_path):
+    doc = _exported()
+    doc["records"][0]["reasoning"] += "."
+    lines: list = []
+    main(["verify", _write(tmp_path, doc)], lines.append)
+    assert all(line.isascii() for line in lines), [line for line in lines if not line.isascii()]
+
+
 def test_records_exported_without_hidden_values_are_noted(tmp_path):
     doc = {**_exported(), "salesforce": {"runName": "AAS-0001", "hiddenFields": [{"sequenceNumber": 0}]}}
     lines: list = []
