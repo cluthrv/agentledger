@@ -1,7 +1,7 @@
 {
   "name": "@vluthra/agent-ledger",
-  "version": "0.3.1",
-  "description": "Cryptographic audit trails for AI agent operations. Tamper-proof verification using hash chains and Merkle trees.",
+  "version": "0.3.2",
+  "description": "Cryptographic audit trails for AI agent operations. Tamper-evident verification using hash chains and Merkle trees.",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
   "bin": {
@@ -30,7 +30,7 @@
     "llm",
     "agent-framework",
     "compliance",
-    "tamper-proof"
+    "tamper-evident"
   ],
   "author": "Vikas Luthra",
   "license": "MIT",

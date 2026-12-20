@@ -2,7 +2,7 @@
  * AgentLedger
  *
  * Cryptographic audit trails for AI agent operations.
- * Tamper-proof verification using hash chains and Merkle trees.
+ * Tamper-evident verification using hash chains and Merkle trees.
  *
  * @example
  * ```typescript

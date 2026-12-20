@@ -2,7 +2,7 @@
 
 ## What Is AgentLedger?
 
-AgentLedger is a framework that creates tamper-proof audit trails for AI agent operations in enterprise platforms.
+AgentLedger is a framework that creates tamper-evident audit trails for AI agent operations in enterprise platforms.
 
 When an AI agent takes actions on behalf of a business — generating quotes, updating customer records, calculating pricing, routing support cases — AgentLedger records every step the agent takes and chains those records together cryptographically. The result is an audit trail that cannot be altered after the fact without detection.
 
@@ -97,7 +97,7 @@ AgentLedger proves what template the agent used, what terms it was given, what c
 
 An AI agent reviews solution architecture documents and flags issues — tight coupling, missing error handling, non-compliant API patterns. An architect disagrees with a finding.
 
-AgentLedger proves what the agent analyzed, what rules it checked against, and what reasoning led to each finding, with tamper-proof integrity.
+AgentLedger proves what the agent analyzed, what rules it checked against, and what reasoning led to each finding, with tamper-evident integrity.
 
 ### Regulatory Compliance
 
