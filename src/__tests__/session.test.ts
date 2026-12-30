@@ -195,6 +195,21 @@ describe('AgentLedgerSession', () => {
 
       expect(session.getStatus()).toBe(SessionStatus.VERIFIED);
     });
+
+    it('should check the Merkle root on every call, not only the first', () => {
+      const session = createTestSession();
+      recordSampleActions(session, 3);
+      session.seal();
+      const first = session.verify();
+
+      expect(session.verify()).toEqual(first);
+
+      // Dropping the last record leaves a valid chain, so only the root shows it.
+      (session as unknown as { records: unknown[] }).records.pop();
+      const result = session.verify();
+      expect(result.valid).toBe(false);
+      expect(result.checks.filter((c) => !c.passed).map((c) => c.name)).toEqual(['merkle_root_integrity']);
+    });
   });
 
   describe('Merkle proofs', () => {
