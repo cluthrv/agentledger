@@ -153,8 +153,8 @@ export class AgentLedgerSession {
         : chainResult.errors.join('; '),
     });
 
-    // Check 2: Merkle root (only if sealed)
-    if (this.status === SessionStatus.SEALED && this.merkleRoot) {
+    // Check 2: Merkle root (once sealed, and again on every later call)
+    if (this.status !== SessionStatus.ACTIVE && this.merkleRoot) {
       const recomputedRoot = this.root(this.records.map((r) => r.hash));
       const rootValid = recomputedRoot === this.merkleRoot;
 
